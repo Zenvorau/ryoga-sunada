@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Off the Clock | Ryoga Sunada</title>
+  <!-- My own stylesheet, written from scratch (no Bootstrap on this page) -->
+  <link rel="stylesheet" href="css/scratch.css">
+</head>
+<body>
+
+  <!-- DIV 1: top bar with navigation back to the professional pages -->
+  <div class="topbar" id="top-of-page">
+    <a href="index.html">&larr; Back to my professional site</a>
+    <a href="resume.html">My résumé</a>
+    <a href="fight-night.html">Play my web app: Exam 2 Fight Night</a>
+  </div>
+
+  <!-- DIV 2: page header -->
+  <div class="header">
+    <h1>Off the Clock</h1>
+    <p class="tagline">Camping, boxing, and building a website for my future company.</p>
+    <!-- On-page anchors: these jump to sections lower on this page -->
+    <p class="jump">
+      Jump to:
+      <a href="#camping">Camping</a> |
+      <a href="#boxing">Boxing</a> |
+      <a href="#coding">Coding</a> |
+      <a href="#parks-data">National parks data</a>
+    </p>
+  </div>
+
+  <!-- DIV 3: main content -->
+  <div class="content">
+
+    <!-- Section: camping -->
+    <div class="card" id="camping">
+      <h2>Camping</h2>
+      <img src="images/camping.svg" alt="A tent under a night sky with mountains and a campfire" class="wide-img">
+      <p>Getting away from screens and sleeping under the stars is how I reset. Utah has some of the best camping in the country, with five national parks only a few hours from Provo.</p>
+
+      <h3>My camping trip checklist</h3>
+      <!-- An ordered list with unordered lists inside it -->
+      <ol>
+        <li>Pick the spot
+          <ul>
+            <li>Check the weather forecast</li>
+            <li>Reserve a campsite or check first-come rules</li>
+          </ul>
+        </li>
+        <li>Pack the gear
+          <ul>
+            <li>Tent, stakes, and rain fly</li>
+            <li>Sleeping bag and pad</li>
+            <li>Headlamp with extra batteries</li>
+          </ul>
+        </li>
+        <li>Plan the food
+          <ul>
+            <li>Easy breakfasts and dinners</li>
+            <li>More water than I think I need</li>
+          </ul>
+        </li>
+        <li>Leave no trace when I go home</li>
+      </ol>
+
+      <h3>Setting up a tent the right way</h3>
+      <p>This video from REI walks through the basics:</p>
+      <!-- Embedded YouTube video (works once the site is hosted online) -->
+      <div class="video">
+        <iframe src="https://www.youtube.com/embed/ha43JNTtus4" title="How to Set Up a Tent (REI)" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <p class="back"><a href="#top-of-page">Back to top</a></p>
+    </div>
+
+    <!-- Section: boxing -->
+    <div class="card" id="boxing">
+      <h2>Boxing</h2>
+      <img src="images/boxing.svg" alt="A pair of red boxing gloves" class="side-img">
+      <p>Boxing keeps me in shape and teaches discipline. A good workout is about footwork, breathing, and staying calm under pressure, not just throwing punches.</p>
+      <p>The basic punches every beginner learns:</p>
+      <ol>
+        <li>Jab: a quick, straight punch with the lead hand</li>
+        <li>Cross: a power punch with the back hand</li>
+        <li>Hook: a curved punch to the side</li>
+        <li>Uppercut: an upward punch from below</li>
+      </ol>
+      <p class="clear">Boxing inspired my web app. <a href="fight-night.html">Exam 2 Fight Night</a> turns IS 201 review questions into a boxing match: every right answer lands a punch.</p>
+      <p class="back"><a href="#top-of-page">Back to top</a></p>
+    </div>
+
+    <!-- Section: coding -->
+    <div class="card" id="coding">
+      <h2>Coding a website for my future company</h2>
+      <img src="images/code.svg" alt="A code editor window showing HTML" class="side-img">
+      <p>I want to start my own business someday, and I want to build its website myself instead of paying someone else. Learning HTML and CSS in IS 201 was my first step.</p>
+      <p>What I've learned so far:</p>
+      <ul>
+        <li>HTML gives a page its structure</li>
+        <li>CSS controls how it looks</li>
+        <li>Bootstrap speeds up professional layouts</li>
+        <li>GitHub Pages puts a site online for free</li>
+      </ul>
+      <p class="back clear"><a href="#top-of-page">Back to top</a></p>
+    </div>
+
+    <!-- Section: Tableau -->
+    <div class="card" id="parks-data">
+      <h2>Visitors to the national parks</h2>
+      <p>Since camping in national parks is one of my favorite things to do, here is a live, interactive Tableau dashboard of national park visits. Hover over it to explore the data.</p>
+      <!-- Live embedded Tableau Public dashboard (by Alex McDaniel) -->
+      <div class="tableau-box">
+        <tableau-viz id="parksViz"
+          src="https://public.tableau.com/views/NationalParksVisitation_17001480862160/VisitorstotheNationalParks"
+          toolbar="bottom" hide-tabs>
+        </tableau-viz>
+      </div>
+      <p class="credit">Dashboard: "Visitors to the National Parks" by Alex McDaniel on Tableau Public.</p>
+      <p class="back"><a href="#top-of-page">Back to top</a></p>
+    </div>
+
+  </div>
+
+  <!-- DIV 4: footer -->
+  <div class="footer">
+    <p>Made from scratch by Ryoga Sunada · <a href="index.html">Professional site</a> · <a href="fight-night.html">Exam 2 Fight Night</a></p>
+  </div>
+
+  <!-- Tableau Embedding API: needed to make the tableau-viz tag above work -->
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</body>
+</html>

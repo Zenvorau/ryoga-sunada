@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" role="img" aria-label="A tent under a night sky with mountains and a campfire">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f1d3a"/>
+      <stop offset="1" stop-color="#3c4f7a"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="340" fill="url(#sky)"/>
+  <circle cx="480" cy="70" r="28" fill="#f4e9c8"/>
+  <g fill="#fff">
+    <circle cx="70" cy="40" r="2"/><circle cx="150" cy="80" r="1.5"/><circle cx="230" cy="35" r="2"/>
+    <circle cx="320" cy="70" r="1.5"/><circle cx="390" cy="30" r="2"/><circle cx="550" cy="130" r="1.5"/>
+    <circle cx="110" cy="130" r="1.5"/><circle cx="270" cy="110" r="1.5"/>
+  </g>
+  <polygon points="0,250 120,120 230,250" fill="#2c3b5e"/>
+  <polygon points="150,250 300,95 450,250" fill="#33456d"/>
+  <polygon points="360,250 500,140 600,230 600,250" fill="#2c3b5e"/>
+  <polygon points="270,125 300,95 330,125 315,120 300,130 285,120" fill="#e9eef7"/>
+  <rect y="245" width="600" height="95" fill="#24402e"/>
+  <polygon points="140,300 230,175 320,300" fill="#e07a2f"/>
+  <polygon points="230,175 320,300 350,300 255,175" fill="#b85e1e"/>
+  <polygon points="205,300 230,240 255,300" fill="#3a2614"/>
+  <g transform="translate(430 292)">
+    <rect x="-28" y="0" width="56" height="8" rx="4" fill="#5a3a1e" transform="rotate(12)"/>
+    <rect x="-28" y="0" width="56" height="8" rx="4" fill="#6b4524" transform="rotate(-12)"/>
+    <path d="M0,-50 C14,-30 20,-15 0,0 C-20,-15 -14,-30 0,-50Z" fill="#f6a03b"/>
+    <path d="M0,-28 C7,-18 9,-8 0,0 C-9,-8 -7,-18 0,-28Z" fill="#ffe08a"/>
+  </g>
+</svg>

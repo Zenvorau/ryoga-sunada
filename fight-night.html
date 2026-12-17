@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam 2 Fight Night | Ryoga Sunada</title>
+<style>
+  :root {
+    --bg: #101119; --panel: #1b1d2a; --panel2: #24273a; --line: #33374d;
+    --text: #eef0f7; --muted: #9aa0b8; --red: #e5484d; --blue: #3b82f6;
+    --gold: #f5b83d; --green: #30a46c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(ellipse at top, #1d2033 0%, var(--bg) 60%); color: var(--text);
+         font-family: "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh; }
+  a { color: var(--gold); }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-left)) 40px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .9rem; }
+  .top a { text-decoration: none; }
+  h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 18px 0 4px; letter-spacing: .02em; text-transform: uppercase;
+       font-weight: 900; font-style: italic; }
+  h1 span { color: var(--red); }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .panel + .panel { margin-top: 16px; }
+  .label { text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--line); background: var(--panel2); color: var(--text); border-radius: 999px;
+          padding: 7px 13px; font-size: .85rem; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .mode { text-align: left; background: var(--panel2); border: 2px solid var(--line); color: var(--text); border-radius: 12px;
+          padding: 14px; cursor: pointer; font: inherit; }
+  .mode b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+  .mode small { color: var(--muted); }
+  .mode[aria-pressed="true"] { border-color: var(--gold); }
+  .btn { background: var(--red); color: #fff; border: 0; border-radius: 10px; padding: 13px 22px; font-weight: 800;
+         font-size: 1rem; cursor: pointer; text-transform: uppercase; letter-spacing: .05em; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  .small-btn { background: none; border: 0; color: var(--gold); cursor: pointer; font: inherit; font-size: .85rem; padding: 0; }
+  label.toggle { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; cursor: pointer; }
+  .record { color: var(--muted); font-size: .9rem; margin-top: 14px; }
+
+  /* Fight HUD */
+  .hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
+  .fighter .name { font-weight: 800; font-size: .9rem; display: flex; justify-content: space-between; }
+  .bar { height: 16px; background: #2b2e42; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; transition: width .4s ease; }
+  .you .bar i { background: linear-gradient(90deg, var(--blue), #7fb0ff); }
+  .opp .bar i { background: linear-gradient(90deg, #ff8a8d, var(--red)); margin-left: auto; }
+  .opp .name { flex-direction: row-reverse; }
+  .round { text-align: center; }
+  .round b { display: block; font-size: 1.4rem; font-weight: 900; font-style: italic; }
+  .round small { color: var(--muted); font-size: .75rem; }
+  .ring { position: relative; height: 120px; margin: 14px 0; border-radius: 12px; overflow: hidden;
+          background: linear-gradient(#2a1d2b, #1a1420); border: 1px solid var(--line); }
+  .ring::before, .ring::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: #c43d42; opacity: .7; }
+  .ring::before { top: 28px; } .ring::after { top: 56px; }
+  .glove { position: absolute; bottom: 16px; font-size: 54px; transition: transform .15s ease; }
+  .glove.l { left: 18%; } .glove.r { right: 18%; transform: scaleX(-1); }
+  .glove.l.punch { transform: translateX(90px) rotate(-10deg); }
+  .glove.r.punch { transform: scaleX(-1) translateX(90px) rotate(-10deg); }
+  .callout { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.6); font-weight: 900; font-style: italic;
+             font-size: 1.8rem; text-transform: uppercase; opacity: 0; transition: all .25s ease; white-space: nowrap; text-shadow: 0 2px 8px #000; }
+  .callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-8px) } 75% { transform: translateX(8px) } }
+  .meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); }
+  .combo { color: var(--gold); font-weight: 800; }
+  .timer { height: 6px; background: #2b2e42; border-radius: 3px; overflow: hidden; margin: 10px 0 16px; }
+  .timer i { display: block; height: 100%; background: var(--gold); width: 100%; }
+  .tag { display: inline-block; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px;
+         font-size: .75rem; color: var(--muted); margin-bottom: 10px; }
+  .tag.real { color: var(--gold); border-color: #6b5420; }
+  .q { font-size: 1.12rem; line-height: 1.5; margin: 0 0 14px; }
+  pre.code { background: #0c0d14; border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto;
+             font-family: Consolas, "Courier New", monospace; font-size: .9rem; color: #cfe3ff; }
+  .opts { display: grid; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: var(--panel2); border: 2px solid var(--line);
+         color: var(--text); border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 1rem; cursor: pointer; white-space: pre-wrap; }
+  .opt:hover:not(:disabled) { border-color: #5b6182; }
+  .opt .k { flex: none; width: 26px; height: 26px; border-radius: 6px; background: #33374d; display: grid; place-items: center;
+            font-weight: 800; font-size: .85rem; }
+  .opt.right { border-color: var(--green); background: #183427; }
+  .opt.wrong { border-color: var(--red); background: #3a1a1d; }
+  .opt:disabled { cursor: default; }
+  .fb { margin-top: 14px; border-radius: 10px; padding: 14px; background: var(--panel2); border-left: 4px solid var(--green); line-height: 1.55; }
+  .fb.bad { border-left-color: var(--red); }
+  .fb b { display: block; margin-bottom: 4px; }
+  .next-row { display: flex; justify-content: flex-end; margin-top: 14px; }
+  .hint { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 12px; }
+
+  /* Results */
+  .result-title { font-size: clamp(2rem, 7vw, 3.4rem); font-weight: 900; font-style: italic; text-transform: uppercase; margin: 6px 0; }
+  .win { color: var(--gold); } .loss { color: var(--red); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 16px 0; }
+  .stat { background: var(--panel2); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.6rem; }
+  .stat small { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .pct { font-weight: 800; }
+  .missed { border-top: 1px solid var(--line); padding: 12px 0; }
+  .missed p { margin: 4px 0; }
+  .missed .ans { color: #7ee2a8; }
+  .missed .why { color: var(--muted); font-size: .92rem; }
+  .between { text-align: center; padding: 30px 20px; }
+  .between h2 { font-size: 2.4rem; font-style: italic; text-transform: uppercase; margin: 0 0 8px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="scratch.html">&larr; Back to my scratch page</a>
+    <a href="index.html">Professional site</a>
+  </div>
+
+  <!-- SETUP SCREEN -->
+  <section id="setup">
+    <h1>Exam 2 <span>Fight Night</span></h1>
+    <p class="sub">IS 201 review as a boxing match. Every right answer lands a punch. Every miss, the exam hits back.</p>
+
+    <div class="panel">
+      <div class="label">Choose your weight class</div>
+      <div class="modes">
+        <button class="mode" data-mode="title" aria-pressed="true"><b>Title Fight</b><small>3 rounds × 6 questions · 20-second clock · KO possible</small></button>
+        <button class="mode" data-mode="spar" aria-pressed="false"><b>Sparring</b><small>10 questions · no clock · learn at your own pace</small></button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="label">Pick your opponents (chapters)</div>
+      <div class="chips" id="chapChips"></div>
+      <div class="row">
+        <button class="small-btn" id="allOn">Select all</button>
+        <button class="small-btn" id="allOff">Clear</button>
+      </div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="realOnly"> Only real practice-exam &amp; TA review questions</label>
+      </div>
+      <div class="record" id="pool"></div>
+    </div>
+
+    <div class="row" style="margin-top:18px">
+      <button class="btn" id="startBtn">Ring the bell</button>
+    </div>
+    <div class="record" id="bestLine"></div>
+  </section>
+
+  <!-- FIGHT SCREEN -->
+  <section id="fight" hidden>
+    <div class="hud">
+      <div class="fighter you"><div class="name"><span>YOU</span><span id="youHp">100</span></div><div class="bar"><i id="youBar" style="width:100%"></i></div></div>
+      <div class="round"><b id="roundLbl">R1</b><small id="qLbl">1 / 6</small></div>
+      <div class="fighter opp"><div class="name"><span>THE EXAM</span><span id="oppHp">100</span></div><div class="bar"><i id="oppBar" style="width:100%"></i></div></div>
+    </div>
+
+    <div class="ring" id="ring">
+      <div class="glove l" id="gL">🥊</div>
+      <div class="glove r" id="gR">🥊</div>
+      <div class="callout" id="callout"></div>
+    </div>
+
+    <div class="panel" id="qPanel">
+      <div class="meta"><span>Score: <b id="score">0</b></span><span class="combo" id="combo"></span></div>
+      <div class="timer" id="timerWrap"><i id="timer"></i></div>
+      <span class="tag" id="qTag"></span>
+      <p class="q" id="qText"></p>
+      <div id="qExtra"></div>
+      <div class="opts" id="opts"></div>
+      <div id="fb"></div>
+      <div class="next-row"><button class="btn" id="nextBtn" hidden>Next</button></div>
+      <div class="hint">Keys: 1–4 to answer · Enter for next</div>
+    </div>
+  </section>
+
+  <!-- BETWEEN ROUNDS -->
+  <section id="between" hidden>
+    <div class="panel between">
+      <div class="label" id="betweenLbl">End of round</div>
+      <h2 id="betweenTitle">Round 2</h2>
+      <p id="cornerTip" class="sub"></p>
+      <button class="btn" id="nextRoundBtn">Fight!</button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" hidden>
+    <div class="panel">
+      <div class="label">Final result</div>
+      <div class="result-title" id="resTitle"></div>
+      <p class="sub" id="resSub"></p>
+      <div class="stats" id="resStats"></div>
+      <div class="label">Scorecard by chapter</div>
+      <div style="overflow-x:auto"><table id="chapTable"></table></div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="againBtn">Rematch</button>
+        <button class="btn ghost" id="menuBtn">Change settings</button>
+      </div>
+    </div>
+    <div class="panel" id="missedPanel">
+      <div class="label">Film study: questions you missed</div>
+      <div id="missedList"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// Questions come from my IS 201 Exam 2 study drill (Chapters 9–22).
+// Fields: c = chapter number, t = chapter title, q = question, d = code block (optional),
+// o = options, a = index of correct option, w = explanation, r = 1 if from the real practice exam / TA review.
+const QUESTIONS = [{"c":9,"t":"Systems Development Life Cycle","q":"A fitness chain buys a commercial member-booking platform. During configuration, the team works in short cycles, has employees review each workflow, and revises it before starting the next cycle. Which statement best describes the project?","d":"","o":["The system is bought, and the rollout can still use an Agile approach","Buying the system requires the rollout to follow a Waterfall approach","Agile applies only when the organization writes the software itself","Purchased systems do not move through SDLC activities after they are bought"],"a":0,"w":"Buy names where the system comes from. Short cycles with user review are Agile. Sourcing and methodology are separate decisions.","r":1},{"c":9,"t":"Systems Development Life Cycle","q":"Before approving a proposed system, a company estimates whether benefits justify the cost, checks whether its technology can support it, reviews legal requirements, asks whether employees could run it, and checks whether the timeline is realistic. Which SDLC phase is this?","d":"","o":["Planning","Design","Analysis","Testing"],"a":0,"w":"Economic, technical, legal, operational, and schedule feasibility are all assessed during Planning.","r":1},{"c":9,"t":"Systems Development Life Cycle","q":"A retailer needs standard payroll processing. Several commercial packages already handle almost everything it needs. Which sourcing option fits best?","d":"","o":["Buy","Make","Build","Waterfall"],"a":0,"w":"When an existing package already does most of the job, Buy is fastest and cheapest. Waterfall is a methodology, not a sourcing option.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"A bank has a large, skilled development team and needs a proprietary trading tool that gives it a competitive edge. No vendor sells anything similar. Which option fits best?","d":"","o":["Make","Buy","Build","Agile"],"a":0,"w":"A unique need plus a capable internal team points to Make, which also keeps control and IP in-house.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"Which is the main tradeoff of choosing Buy?","d":"","o":["Limited customization and reliance on a vendor","It requires a large in-house development team","It is always the slowest way to get a system running","The company must write all of its own code"],"a":0,"w":"Buy is usually fastest, but you accept what the package does and depend on the vendor for updates and support.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"What is the key advantage of Build over Make?","d":"","o":["Custom software without an internal dev team","It always costs less than buying a package","The company keeps full control of every line of code","It removes the need for testing and maintenance"],"a":0,"w":"Build hires an outside firm, so you get a custom system and specialist skills without needing your own developers.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"A government agency must build a records system whose requirements are fixed by regulation and won't change. Each step must be signed off before the next begins. Which approach fits best?","d":"","o":["Waterfall","Agile","Mixed","Build with an outside firm"],"a":0,"w":"Stable, clear, well-documented requirements with sign-offs between steps match Waterfall. Build is a sourcing option.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"A startup is building a mobile app. Users' needs are unclear and change often, and the team wants frequent feedback. Which approach fits best?","d":"","o":["Agile","Waterfall","Buy","Planning"],"a":0,"w":"Changing requirements and frequent customer feedback call for Agile's short iterations.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"When is a mixed approach most appropriate?","d":"","o":["Some parts are stable and others are uncertain","The company has no development team","Requirements are fully known and fixed from the very start","The system is being bought from a vendor"],"a":0,"w":"Mixed uses Waterfall for stable parts (such as a regulated database) and Agile for uncertain parts (such as the user interface).","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"Which statement about sourcing and methodology is true?","d":"","o":["They are separate decisions","Buy always requires Waterfall","Make always requires Agile","Build replaces the need for a methodology"],"a":0,"w":"Make/Build/Buy says where the system comes from. Waterfall/Agile says how the project runs. Any combination is possible.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"What is the order of the seven SDLC phases?","d":"","o":["Planning, Analysis, Design, Development, Testing, Implementation, Maintenance","Analysis, Planning, Design, Development, Testing, Maintenance, Implementation","Planning, Design, Analysis, Development, Implementation, Testing, Maintenance","Planning, Analysis, Development, Design, Testing, Implementation, Maintenance"],"a":0,"w":"Plan it, analyze needs, design it, develop it, test it, implement it, maintain it.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"A team interviews users and documents exactly what the new system must do. Which phase is this?","d":"","o":["Analysis","Planning","Design","Implementation"],"a":0,"w":"Analysis studies needs and gathers requirements. Design then decides how the system will meet them.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"A team specifies the database tables, screen layouts, and how the system will work. Which phase is this?","d":"","o":["Design","Analysis","Development","Testing"],"a":0,"w":"Design describes how the solution will work. Development then builds it.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"The new system is installed, data is converted, users are trained, and it goes live. Which phase is this?","d":"","o":["Implementation","Development","Maintenance and support","Testing"],"a":0,"w":"Implementation puts the system into use: installation, conversion, training, and go-live.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"Six months after launch, the team fixes bugs and adds a small feature users requested. Which phase is this?","d":"","o":["Maintenance","Implementation","Development","Analysis"],"a":0,"w":"Ongoing fixes and updates after go-live are Maintenance.","r":0},{"c":9,"t":"Systems Development Life Cycle","q":"Programmers write the code and configure the system. Which phase is this?","d":"","o":["Development","Design specification","Testing","Planning"],"a":0,"w":"Development builds what Design specified.","r":0},{"c":10,"t":"Flowcharts","q":"Which flowchart symbol represents a yes/no decision?","d":"","o":["Diamond","Rectangle","Parallelogram","Oval"],"a":0,"w":"Diamond = decision. Rectangle = process. Parallelogram = input/output. Oval = start/end.","r":0},{"c":10,"t":"Flowcharts","q":"Which symbol is used for \"Input Quantity\" or \"Display Total\"?","d":"","o":["Parallelogram","Rectangle","Diamond","Small circle connector"],"a":0,"w":"Input and output steps use a parallelogram.","r":0},{"c":10,"t":"Flowcharts","q":"In a process box, what does Total = Total + Price mean?","d":"","o":["Add Price to Total and store the result in Total","Check whether Total is equal to Total plus Price, then branch","Display Total and Price side by side","Reset Total to the value of Price"],"a":0,"w":"In a process box, = is assignment: the left side takes the value of the right side. Comparison belongs in a decision diamond.","r":0},{"c":10,"t":"Flowcharts","q":"What does a small circle (connector) show in a flowchart?","d":"","o":["Where separate branches rejoin","Where the user enters data","Where a calculation happens","Where the program starts and where it ends"],"a":0,"w":"Connectors mark where branches come back together (or continue elsewhere).","r":0},{"c":10,"t":"Flowcharts","q":"A shipping program uses a tax rate the programmer sets once, and a quantity the customer types in each time. How are these classified?","d":"","o":["Tax rate = setup input; quantity = user input","Tax rate = user input; quantity = setup input","Both are user inputs","Both are outputs"],"a":0,"w":"Setup inputs are fixed values built into the program. User inputs are entered each time it runs.","r":0},{"c":10,"t":"Flowcharts","q":"Price = 80. Decision: Price > 50? Yes → Price = Price × 0.9. Then Display Price. What is displayed?","d":"","o":["72","80","8","90"],"a":0,"w":"80 > 50, so Price = 80 × 0.9 = 72.","r":0},{"c":10,"t":"Flowcharts","q":"Count = 0, Total = 0. Loop: Total = Total + 5, Count = Count + 1, then decision Count = 3? If No, repeat; if Yes, display Total. What is displayed?","d":"","o":["15","5","20","3"],"a":0,"w":"The loop runs three times, adding 5 each time: 5, 10, 15.","r":0},{"c":10,"t":"Flowcharts","q":"Points = 40. Decision 1: Points ≥ 30? Yes → Bonus = 10. Decision 2 (separate, after the connector): Points ≥ 50? Yes → Bonus = Bonus + 20. Display Bonus. What is displayed?","d":"","o":["10","30","20","0"],"a":0,"w":"40 ≥ 30 sets Bonus = 10. 40 ≥ 50 is No, so nothing is added.","r":0},{"c":10,"t":"Flowcharts","q":"A flowchart shows \"Input Age\" followed by \"Prompt: Enter your age.\" What is wrong?","d":"","o":["The prompt must come before the input","The input must be a diamond","The prompt should be drawn as a rectangle process box","Nothing; the order doesn't matter"],"a":0,"w":"The user must be told what to enter before the program waits for input.","r":0},{"c":10,"t":"Flowcharts","q":"A loop repeats while Count < 10, but nothing inside the loop changes Count. What happens?","d":"","o":["The loop never ends","The loop runs exactly 10 times","The loop runs once","The loop never starts"],"a":0,"w":"If the tested variable is never updated, the condition never changes and the loop is infinite.","r":0},{"c":10,"t":"Flowcharts","q":"A rush fee should apply only to members, but the flowchart checks Rush? after the Member? branches have already rejoined. What is the problem?","d":"","o":["The rush check should be nested inside the member Yes branch","The rush check should come before the start symbol","The member check should be an output","The two checks should be combined into a single process box at the end"],"a":0,"w":"When one condition matters only if another is true, the second decision must be nested inside the first one's Yes branch.","r":0},{"c":10,"t":"Flowcharts","q":"A requirement says orders of $100 or more ship free. The diamond tests Total > 100. Which order is handled incorrectly?","d":"","o":["An order of exactly $100","An order of $150 or higher","An order of $99","An order of $0"],"a":0,"w":"> 100 excludes 100 itself. The diamond should test Total ≥ 100.","r":0},{"c":11,"t":"Introduction to VBA","q":"A translation service charges $6 per page. What does this code display for 4 pages, and does it match the pricing rule?","d":"<pre class=\"code\">Dim pages As Integer\nDim pricePerPage As Currency\nDim total As Currency\npages = 4\npricePerPage = 6\ntotal = pages + pricePerPage\nMsgBox total</pre>","o":["10; no","24; yes","10; yes","24; no"],"a":0,"w":"The code adds: 4 + 6 = 10. The rule needs multiplication (24), so the code is wrong even though it runs.","r":1},{"c":11,"t":"Introduction to VBA","q":"The user enters \"PQ17\" in the InputBox. What is written to D2, and what does the MsgBox display?","d":"<pre class=\"code\">Dim projectCode As String\nprojectCode = InputBox(\"Enter project code\")\nRange(\"D2\").Value = projectCode\nMsgBox \"Project saved\"</pre>","o":["D2: \"PQ17\"; MsgBox: \"Project saved\"","D2: \"Project saved\"; MsgBox: \"PQ17\"","D2: \"PQ17\"; MsgBox: \"PQ17\"","D2 unchanged; MsgBox: \"Project saved\""],"a":0,"w":"InputBox stores PQ17, which is written to D2. MsgBox shows the quoted literal text, not the variable.","r":1},{"c":11,"t":"Introduction to VBA","q":"Which data type best stores a product's price?","d":"","o":["Currency","Integer","Boolean","String (text)"],"a":0,"w":"Currency is built for money. Integer drops decimals, Boolean is True/False, and String is text.","r":0},{"c":11,"t":"Introduction to VBA","q":"Which data type should store whether an order has shipped?","d":"","o":["Boolean","String","Double","Integer"],"a":0,"w":"A True/False flag is a Boolean.","r":0},{"c":11,"t":"Introduction to VBA","q":"Which data type should store an employee ID like \"E-1042\"?","d":"","o":["String","Integer","Double","Currency"],"a":0,"w":"It contains a letter and a dash, so it is text: String.","r":0},{"c":11,"t":"Introduction to VBA","q":"Which data type should store a measurement like 3.75?","d":"","o":["Double","Integer","Boolean","String"],"a":0,"w":"Double holds decimal numbers. Integer would drop the .75.","r":0},{"c":11,"t":"Introduction to VBA","q":"What does MsgBox display?","d":"<pre class=\"code\">x = 5\ny = x * 2\nx = y + 1\nMsgBox x</pre>","o":["11","10","5","6"],"a":0,"w":"x = 5, y = 10, then x = y + 1 = 11. Each line runs in order and uses the current values.","r":0},{"c":11,"t":"Introduction to VBA","q":"A programmer tries to swap a and b. What are a and b afterward?","d":"<pre class=\"code\">a = 3\nb = 8\na = b\nb = a</pre>","o":["a = 8, b = 8","a = 8, b = 3","a = 3, b = 8","a = 3, b = 3"],"a":0,"w":"a = b makes a 8 and loses the 3. Then b = a sets b to 8 too. A swap needs a temporary variable.","r":0},{"c":11,"t":"Introduction to VBA","q":"Which statement reads the value in C2 into the variable total?","d":"","o":["total = Range(\"C2\").Value","Range(\"C2\").Value = total","C2 = total","MsgBox Range(\"C2\")"],"a":0,"w":"Assignment flows right to left. The variable on the left receives the cell's value.","r":0},{"c":11,"t":"Introduction to VBA","q":"Which statement writes the variable total into cell C2?","d":"","o":["Range(\"C2\").Value = total","total = Range(\"C2\").Value","Range(\"total\").Value = C2","InputBox total"],"a":0,"w":"The cell is on the left, so it receives total's value.","r":0},{"c":11,"t":"Introduction to VBA","q":"B1 = 4 and B2 = 6. What ends up in B3?","d":"<pre class=\"code\">Range(\"B3\").Value = Range(\"B1\").Value + Range(\"B2\").Value</pre>","o":["10","46","4","6"],"a":0,"w":"Both values are read and added, then written to B3: 4 + 6 = 10.","r":0},{"c":11,"t":"Introduction to VBA","q":"total is 250. What does the message box show?","d":"<pre class=\"code\">MsgBox \"Total: \" &amp; total</pre>","o":["Total: 250","Total: total","\"Total: \" & total","250"],"a":0,"w":"Text in quotes prints as-is, & joins it to the variable's value.","r":0},{"c":11,"t":"Introduction to VBA","q":"With a = 10 and b = 20, what is avg, and why?","d":"<pre class=\"code\">avg = a + b / 2</pre>","o":["20, because division happens before addition","15, the correct average","30, because VBA ignores the division and adds a and b","10, because only a is used"],"a":0,"w":"b / 2 runs first (10), then a + 10 = 20. The fix is (a + b) / 2.","r":0},{"c":11,"t":"Introduction to VBA","q":"Code should write a 5% commission on sales of $2,000 into D2, but D2 shows 2005. What is the error?","d":"","o":["It adds 5 instead of multiplying by 0.05","It writes the result to the wrong cell on the sheet","It uses the wrong data type","The MsgBox overwrote D2"],"a":0,"w":"commission = sales + 5 gives 2005. It should be sales * 0.05 = 100.","r":0},{"c":11,"t":"Introduction to VBA","q":"Which line asks the user for a value and stores it in qty?","d":"","o":["qty = InputBox(\"Enter quantity\")","InputBox(\"Enter quantity\") = qty","MsgBox qty","Range(\"qty\").Value = InputBox"],"a":0,"w":"InputBox returns what the user typed, and the variable on the left stores it.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"B4 is the active cell when this code runs. Which cells receive 10 and 20?","d":"<pre class=\"code\">ActiveCell.Offset(2, 1).Value = 10\nActiveCell.Offset(0, 2).Value = 20</pre>","o":["C6 gets 10; D4 gets 20","C6 gets 10; E6 gets 20","D5 gets 10; D4 gets 20","C6 gets 10, then 20 replaces it"],"a":0,"w":"Writing to C6 doesn't activate it, so both offsets start from B4: 2 down 1 right = C6; 0 down 2 right = D4.","r":1},{"c":12,"t":"VBA Objects and Navigation","q":"The Current sheet is active. Copy A2:B5 from Current and paste it starting at A2 of Archive, without activating Archive. Which code works?","d":"","o":["Range(\"A2:B5\").Copy\nSheets(\"Archive\").Range(\"A2\").PasteSpecial","Sheets(\"Archive\").Range(\"A2:B5\").Copy\nRange(\"A2\").PasteSpecial","Sheets(\"Archive\").Activate\nRange(\"A2:B5\").Copy\nRange(\"A2\").PasteSpecial","Range(\"A2:B5\").Copy\nRange(\"A2\").PasteSpecial"],"a":0,"w":"The unqualified source means the active Current sheet. The destination is qualified with Sheets(\"Archive\"), so nothing needs activating.","r":1},{"c":12,"t":"VBA Objects and Navigation","q":"Starting from B3, which cell does Range(\"B3\").Offset(2, 1) refer to?","d":"","o":["C5","D4","D5","C4"],"a":0,"w":"Rows first: 3 + 2 = row 5. Columns: B + 1 = C. → C5.","r":1},{"c":12,"t":"VBA Objects and Navigation","q":"B3, B4, and B5 are filled and B6 is blank. Which cell does Range(\"B3\").End(xlDown) select?","d":"","o":["B5","B4","B6","The last row of the sheet"],"a":0,"w":"End(xlDown) stops at the last filled cell of the contiguous block.","r":1},{"c":12,"t":"VBA Objects and Navigation","q":"Which cell does Cells(3, 2) refer to?","d":"","o":["B3","C2","B2","C3"],"a":0,"w":"Cells takes row first, then column. Row 3, column 2 (B) = B3.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"Which cell does Cells(7, \"D\") refer to?","d":"","o":["D7","G4","D4","G7"],"a":0,"w":"Row 7, column D.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"Which cell does Range(\"C5\").Offset(-2, 1) refer to?","d":"","o":["D3","B3","D7","A6"],"a":0,"w":"Negative rows move up: 5 − 2 = row 3. One column right: D. → D3.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"B2 is active. The code runs. Which cell gets 5?","d":"<pre class=\"code\">ActiveCell.Offset(1, 0).Activate\nActiveCell.Offset(0, 2).Value = 5</pre>","o":["D3","D2","B3","C3"],"a":0,"w":"Activate moves the active cell to B3. The next offset starts from B3: 0 rows, 2 columns → D3.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"A2:A9 hold data and A10 is blank. Which cells does this range cover?","d":"<pre class=\"code\">Range(\"A2\", Range(\"A2\").End(xlDown))</pre>","o":["A2:A9","A2:A10","A2 only","A1:A9"],"a":0,"w":"End(xlDown) from A2 finds A9, so the range runs from A2 to A9. It grows automatically if rows are added.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"B3:B5 contain 4, 8, and 6. What value is written to D2?","d":"<pre class=\"code\">Range(\"D2\").Value = WorksheetFunction.Average(Range(\"B3:B5\"))</pre>","o":["6","18","8","3"],"a":0,"w":"Average of 4, 8, 6 = 18 ÷ 3 = 6.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"B2:B5 contain 3, 9, 4, and 7. What does this code display?","d":"<pre class=\"code\">MsgBox WorksheetFunction.Max(Range(\"B2:B5\"))</pre>","o":["9","23","3","4"],"a":0,"w":"Max returns the largest value in the range.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"B2:B4 hold 10, 20, 30 and C2:C4 hold 1, 2, 3. Where is the result written, and what is it?","d":"<pre class=\"code\">Range(\"E1\").Value = WorksheetFunction.Sum(Range(\"B2:B4\"))</pre>","o":["E1, 60","E1, 66","B2, 60","E1, 6"],"a":0,"w":"Sum uses only the range inside its parentheses (B2:B4) and writes to E1.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"In Range(\"A1\").Value = 5, what are Range(\"A1\") and Value?","d":"","o":["Range is the object; Value is a property","Range is a method that runs; Value is the object it creates","Range is a property; Value is a method","Both are methods"],"a":0,"w":"Dot notation: object.property. Value describes the cell's contents.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"In Range(\"A2:B5\").Copy, what is Copy?","d":"","o":["A method","A property","An object","A variable"],"a":0,"w":"A method is an action the object performs. Copy, PasteSpecial, and Activate are methods.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"Which line uses a property to change formatting?","d":"","o":["Range(\"A1\").Font.Bold = True","Range(\"A1\").Copy","Sheets(\"Data\").Range(\"A1\").Activate","Range(\"A1\").PasteSpecial"],"a":0,"w":"Font.Bold is a property you set to True. The others are methods (actions).","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"Sheet2 is active. Which sheet does this code write to?","d":"<pre class=\"code\">Range(\"A1\").Value = 5</pre>","o":["Sheet2","Sheet1","Every sheet","None, it causes an error"],"a":0,"w":"An unqualified Range always refers to the active sheet.","r":0},{"c":12,"t":"VBA Objects and Navigation","q":"Sales is the active sheet. Where does this code write?","d":"<pre class=\"code\">Sheets(\"Summary\").Range(\"B2\").Value = 100</pre>","o":["Summary!B2, and Sales stays active","Sales!B2","Summary!B2, and Summary becomes active","Both Sales!B2 and Summary!B2"],"a":0,"w":"Qualifying the range with Sheets(\"Summary\") writes there without activating it.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"For equipmentOffline = False and productionStopped = True, which result is correct?","d":"<pre class=\"code\">If equipmentOffline = True Or productionStopped = True Then\n    status = \"Critical\"\nElse\n    status = \"Normal\"\nEnd If</pre>","o":["\"Critical\", because at least one condition is true","\"Normal\", because the first condition is false","\"Normal\", because both conditions must be true for Or to pass","No value, because the Booleans differ"],"a":0,"w":"Or needs only one true condition. productionStopped is True, so status = Critical.","r":1},{"c":13,"t":"VBA Conditionals and Functions","q":"A package is not delicate and weighs 35 pounds. What is handling?","d":"<pre class=\"code\">If isDelicate = True Then\n    If weight &gt; 20 Then\n        handling = \"Special\"\n    Else\n        handling = \"Careful\"\n    End If\nElse\n    handling = \"Standard\"\nEnd If</pre>","o":["\"Standard\"","\"Special\"","\"Careful\"","No value is assigned"],"a":0,"w":"The outer test is False, so the outer Else runs. The weight test is never checked.","r":1},{"c":13,"t":"VBA Conditionals and Functions","q":"isWeekend = False and hours = 4. What is fee?","d":"<pre class=\"code\">If isWeekend = True Then\n    fee = 8\nElseIf hours &gt;= 3 Then\n    fee = 6\nElse\n    fee = 4\nEnd If</pre>","o":["6","8","4","10"],"a":0,"w":"The first test is False. 4 >= 3 is True, so fee = 6 and the Else is skipped.","r":1},{"c":13,"t":"VBA Conditionals and Functions","q":"score = 80. What is grade?","d":"<pre class=\"code\">If score &gt;= 90 Then\n    grade = \"A\"\nElseIf score &gt;= 80 Then\n    grade = \"B\"\nElse\n    grade = \"C\"\nEnd If</pre>","o":["\"B\"","\"A\"","\"C\"","Both \"A\" and \"B\""],"a":0,"w":"80 >= 90 is False. 80 >= 80 is True, so grade = B. Only the first true branch runs.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"score = 95. What is grade, and what is wrong with the code?","d":"<pre class=\"code\">If score &gt;= 80 Then\n    grade = \"B\"\nElseIf score &gt;= 90 Then\n    grade = \"A\"\nElse\n    grade = \"C\"\nEnd If</pre>","o":["\"B\"; the tests are in the wrong order","\"A\"; nothing is wrong","\"B\"; the Else should be removed","\"C\"; the comparison operators are reversed in both tests"],"a":0,"w":"95 >= 80 is true first, so it stops at B and never reaches the A test. Put the stricter test first.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"late = True and rush = True. What is fee?","d":"<pre class=\"code\">fee = 10\nIf late = True Then fee = fee + 5\nIf rush = True Then fee = fee + 8</pre>","o":["23","15","18","10"],"a":0,"w":"These are two separate If blocks, so both run: 10 + 5 + 8 = 23.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"age = 20 and isMember = False. What is result?","d":"<pre class=\"code\">If age &gt;= 18 And isMember = True Then\n    result = \"Yes\"\nElse\n    result = \"No\"\nEnd If</pre>","o":["\"No\"","\"Yes\"","\"Member\"","No value is assigned"],"a":0,"w":"And needs both conditions true. isMember is False, so the Else runs.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"The rule is \"orders over $100 ship free.\" The code tests total >= 100. Which order is handled incorrectly?","d":"","o":["Exactly $100","$150","$99.99 or less","$50"],"a":0,"w":"\"Over $100\" means > 100. With >= 100, an order of exactly $100 wrongly ships free.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"What is isVIP when points = 100?","d":"<pre class=\"code\">Dim isVIP As Boolean\nisVIP = (points &gt;= 100)</pre>","o":["True","False","100","No value"],"a":0,"w":"The comparison 100 >= 100 is True, and that Boolean result is stored.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"Which condition is True only when temp is between 60 and 80, inclusive?","d":"","o":["temp >= 60 And temp <= 80","temp >= 60 Or temp <= 80","temp > 60 And temp < 80","temp <= 60 And temp >= 80"],"a":0,"w":"Both bounds must hold, so use And with inclusive >= and <=. Or would be true for almost every number.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"What does Discount(60) return?","d":"<pre class=\"code\">Function Discount(price As Currency) As Currency\n    If price &gt; 50 Then\n        Discount = price * 0.9\n    Else\n        Discount = price\n    End If\nEnd Function</pre>","o":["54","60","6","66"],"a":0,"w":"60 > 50, so Discount = 60 × 0.9 = 54.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"What does AddFee(10) return?","d":"<pre class=\"code\">Function AddFee(amount As Currency) As Currency\n    AddFee = amount + 3\nEnd Function</pre>","o":["13","10","3","\"13\""],"a":0,"w":"The function returns the value assigned to its own name: 10 + 3 = 13.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"In Function Tax(amount As Currency) As Double, what does As Double describe?","d":"","o":["The type of value the function returns","The data type of the amount parameter passed in","The name of the function","The cell the result is written to"],"a":0,"w":"The type inside the parentheses belongs to the parameter. The type after the parentheses is the return type.","r":0},{"c":13,"t":"VBA Conditionals and Functions","q":"This function always returns 0. Why?","d":"<pre class=\"code\">Function Bonus(sales As Currency) As Currency\n    result = sales * 0.1\nEnd Function</pre>","o":["The result is never assigned to the function's name","The sales parameter should be declared As Integer instead","Functions can't use multiplication","The End Function line is missing"],"a":0,"w":"A function returns whatever is assigned to its own name. Here the answer goes into result, so Bonus stays 0. The fix is Bonus = sales * 0.1.","r":0},{"c":14,"t":"VBA Loops","q":"What is passes after the code finishes?","d":"<pre class=\"code\">pending = 6\npasses = 0\nDo Until pending = 0\n    pending = pending - 2\n    passes = passes + 1\nLoop</pre>","o":["3","0","4","6"],"a":0,"w":"pending goes 6 → 4 → 2 → 0, and the loop stops when it reaches 0. Three passes.","r":1},{"c":14,"t":"VBA Loops","q":"A2:A3 hold two machine names. C2:C4 hold three inspection steps. Which pairing is written to E5, the fourth output row?","d":"<pre class=\"code\">outputRow = 2\nFor Each machine In Range(\"A2:A3\")\n    For Each inspectionStep In Range(\"C2:C4\")\n        Cells(outputRow, \"E\").Value = machine.Value &amp; \" - \" &amp; _\n            inspectionStep.Value\n        outputRow = outputRow + 1\n    Next inspectionStep\nNext machine</pre>","o":["Second machine, first step","First machine, first step","First machine, third step","Second machine, third step"],"a":0,"w":"The first machine fills E2:E4 with its three steps. E5 starts the second machine with step 1.","r":1},{"c":14,"t":"VBA Loops","q":"Teams are in A2:A3 and tasks in C2:C4. In what order are team/task pairs processed?","d":"<pre class=\"code\">For Each team In Range(\"A2:A3\")\n    For Each task In Range(\"C2:C4\")\n        ' Runs once for each team/task pair\n    Next task\nNext team</pre>","o":["A2-C2, A2-C3, A2-C4, A3-C2, A3-C3, A3-C4","A2-C2, A3-C2, A2-C3, A3-C3, A2-C4, A3-C4","A2-C2, A3-C3","A2-A3, then C2-C4"],"a":0,"w":"The inner loop finishes all its items before the outer loop moves on. 2 × 3 = 6 pairs.","r":1},{"c":14,"t":"VBA Loops","q":"How many times does the loop body run?","d":"<pre class=\"code\">count = 0\nDo Until count = 5\n    count = count + 1\nLoop</pre>","o":["5","4","6","0"],"a":0,"w":"count goes 0 → 1 → 2 → 3 → 4 → 5. At 5 the condition is True and the loop stops: 5 passes.","r":0},{"c":14,"t":"VBA Loops","q":"What is x after the loop?","d":"<pre class=\"code\">x = 1\nDo Until x &gt; 10\n    x = x * 2\nLoop</pre>","o":["16","8","10","32"],"a":0,"w":"x goes 1 → 2 → 4 → 8 → 16. At 16 the test x > 10 is True, so it stops.","r":0},{"c":14,"t":"VBA Loops","q":"Why does this loop never end?","d":"<pre class=\"code\">balance = 100\nDo Until balance &lt;= 0\n    MsgBox \"Paying...\"\nLoop</pre>","o":["balance never changes inside the loop","Do Until can't test numbers","balance should start at 0, not 100, for Do Until to work","The MsgBox stops the loop"],"a":0,"w":"Nothing in the body updates balance, so the stop condition never becomes True.","r":0},{"c":14,"t":"VBA Loops","q":"When does Do Until check its condition in this form?","d":"","o":["Before each pass; it stops once the condition is True","After each pass; it stops when the condition is False","Only once, before the first pass","Only after the last pass"],"a":0,"w":"Do Until condition ... Loop tests at the top. If the condition is already True, the body never runs.","r":0},{"c":14,"t":"VBA Loops","q":"B2:B5 hold 12, 5, 20, and 8. What is count?","d":"<pre class=\"code\">count = 0\nFor Each c In Range(\"B2:B5\")\n    If c.Value &gt; 10 Then count = count + 1\nNext c</pre>","o":["2","4","1","3"],"a":0,"w":"Only 12 and 20 are greater than 10.","r":0},{"c":14,"t":"VBA Loops","q":"B2:B4 hold 5, 7, 9. What does the code display?","d":"<pre class=\"code\">For Each c In Range(\"B2:B4\")\n    total = 0\n    total = total + c.Value\nNext c\nMsgBox total</pre>","o":["9","21","5","0"],"a":0,"w":"total is reset to 0 inside the loop on every pass, so only the last value survives. Move total = 0 above the loop.","r":0},{"c":14,"t":"VBA Loops","q":"B2:B4 hold 3, 5, 8. What ends up in C2:C4?","d":"<pre class=\"code\">For Each c In Range(\"B2:B4\")\n    c.Offset(0, 1).Value = c.Value * 2\nNext c</pre>","o":["6, 10, 16","3, 5, 8","16, 16, 16","6 in C2 only"],"a":0,"w":"Offset(0, 1) is the cell to the right of each cell. Each value is doubled and written beside it.","r":0},{"c":14,"t":"VBA Loops","q":"A loop should list qualifying orders in column F starting at F2. Where should oRow = oRow + 1 go?","d":"","o":["Inside the If, right after writing the value","Before the loop starts","After Next, once the loop ends","Before the If statement, so it runs on every single pass"],"a":0,"w":"Increase the output row only after you write a qualifying record. Outside the loop, everything overwrites one cell. Before the If, rows are skipped.","r":0},{"c":14,"t":"VBA Loops","q":"Groups A and B each have scores. The code should show one total per group, but the second total also includes group A's scores. What is missing?","d":"","o":["Reset the total to 0 at the start of each outer pass","Reset the total inside the inner loop","Remove the inner loop","Move the MsgBox above both loops so it shows each group's total"],"a":0,"w":"Each group needs its own total, so set it to 0 inside the outer loop, before the inner loop starts.","r":0},{"c":14,"t":"VBA Loops","q":"An outer loop runs 3 times and an inner loop runs 4 times per outer pass. How many times does the inner body run?","d":"","o":["12","7 (3 + 4)","4","3"],"a":0,"w":"The inner loop runs fully for each outer pass: 3 × 4 = 12.","r":0},{"c":15,"t":"Data Processing and Cleaning","q":"The worksheet shown is active, and outputRow starts at 2. Which tags does the code copy to Review, in order?","d":"<pre class=\"code\">For Each tagCell In Range(\"A2:A4\")\n    If Right(tagCell.Value, 1) = \"X\" Then\n        Sheets(\"Review\").Cells(outputRow, \"A\").Value = tagCell.Value\n        outputRow = outputRow + 1\n    End If\nNext tagCell</pre>","o":["PL-4X, MN-7X","XM-3A only","PL-4X only","PL-4X, XM-3A, MN-7X"],"a":0,"w":"Only tags ending in X pass the Right(...,1) test, and the full tag value is copied.","r":1},{"c":15,"t":"Data Processing and Cleaning","q":"Which cells does the code write \"Fast\" into?","d":"<pre class=\"code\">For Each categoryCell In Range(\"A2:A4\")\n    If UCase(categoryCell.Value) = \"RUSH\" Then\n        categoryCell.Offset(0, 1).Value = \"Fast\"\n    End If\nNext categoryCell</pre>","o":["B2 and B3","B2 only","B3 only","B2, B3, and B4"],"a":0,"w":"UCase turns rush and RUSH into RUSH. Rushed becomes RUSHED, which isn't an exact match.","r":1},{"c":15,"t":"Data Processing and Cleaning","q":"What does Left(\"BYU-IS201\", 3) return?","d":"","o":["\"BYU\"","\"201\"","\"BYU-\"","\"IS2\""],"a":0,"w":"Left takes characters from the start: the first 3.","r":0},{"c":15,"t":"Data Processing and Cleaning","q":"What does Right(\"2026-11\", 2) return?","d":"","o":["\"11\"","\"20\"","\"-11\"","\"26\""],"a":0,"w":"Right takes characters from the end: the last 2.","r":0},{"c":15,"t":"Data Processing and Cleaning","q":"What does UCase(\"tableau\") & \"-\" & LCase(\"VBA\") return?","d":"","o":["\"TABLEAU-vba\"","\"tableau-VBA\"","\"TABLEAU-VBA\"","\"Tableau-Vba\""],"a":0,"w":"UCase makes all capitals, LCase all lowercase, and & joins the pieces.","r":0},{"c":15,"t":"Data Processing and Cleaning","q":"first = \"Ana\" and last = \"Diaz\". Which expression gives \"Diaz, Ana\"?","d":"","o":["last & \", \" & first","first & \", \" & last","last + first","Left(last, 4) & first"],"a":0,"w":"& joins strings in the order written, including the literal comma and space.","r":0},{"c":15,"t":"Data Processing and Cleaning","q":"What does this return?","d":"<pre class=\"code\">UCase(Left(\"smith\", 1)) &amp; LCase(Right(\"smith\", 4))</pre>","o":["\"Smith\"","\"SMITH\"","\"smith\"","\"Smit\""],"a":0,"w":"UCase(Left(\"smith\",1)) = \"S\" and LCase(Right(\"smith\",4)) = \"mith\". Joined: Smith.","r":0},{"c":15,"t":"Data Processing and Cleaning","q":"Column B mixes \"Utah\", \"UTAH\", and \"utah\". The code tests If c.Value = \"Utah\". What happens?","d":"","o":["Only \"Utah\" matches","All three match","None match","Only \"UTAH\" matches"],"a":0,"w":"= is an exact, case-sensitive match here. Standardize first: If UCase(c.Value) = \"UTAH\".","r":0},{"c":15,"t":"Data Processing and Cleaning","q":"Order codes start with a 2-letter state. Which test selects every New York order, whatever the case?","d":"","o":["UCase(Left(code, 2)) = \"NY\"","Left(code, 2) = \"NY\" Or Left(code, 2) = \"ny\"","Right(code, 2) = \"NY\"","code = \"NY\""],"a":0,"w":"Extract the first two characters and standardize their case before comparing.","r":0},{"c":15,"t":"Data Processing and Cleaning","q":"Which records does this code copy?","d":"<pre class=\"code\">For Each r In Range(\"A2:A50\")\n    If r.Offset(0, 1).Value = \"West\" And r.Offset(0, 2).Value &gt; 500 Then\n        Cells(oRow, \"F\").Value = r.Value\n        oRow = oRow + 1\n    End If\nNext r</pre>","o":["West orders over 500","All West orders","All orders over 500","Orders that are West or over 500"],"a":0,"w":"And requires both conditions: the region is West and the amount is over 500.","r":0},{"c":15,"t":"Data Processing and Cleaning","q":"What is batch processing?","d":"","o":["Running the same steps on every record in a set","Typing each record into the worksheet by hand, one at a time","Sorting a sheet with the Sort button","Saving a workbook under a new name"],"a":0,"w":"A For Each loop with an If inside and an output row is the standard batch pattern.","r":0},{"c":15,"t":"Data Processing and Cleaning","q":"A2 holds \"ab-1234\". The code writes Left(UCase(A2), 2) & Right(A2, 4) to B2. What is in B2?","d":"","o":["\"AB1234\"","\"ab1234\"","\"AB-1234\"","\"1234AB\""],"a":0,"w":"UCase gives AB-1234, Left 2 = AB. Right 4 = 1234. Joined: AB1234.","r":0},{"c":17,"t":"Business Analytics","q":"Algorithms study past admissions data to flag likely-incomplete applications, and get better as new data arrives without being reprogrammed. Which term most specifically describes that ability?","d":"","o":["Machine learning","Artificial intelligence","Business analytics","Data science"],"a":0,"w":"Learning from data without explicit reprogramming defines machine learning. AI is the broader umbrella.","r":1},{"c":17,"t":"Business Analytics","q":"A cafe's satisfaction survey has simple questions and simple scoring, but giving it to every customer takes hours of staff time each day. Which weakness makes it impractical?","d":"","o":["Easy obtainability","Simplicity","Validity of the questions","Objectivity"],"a":0,"w":"The questions are simple; the problem is the time and effort it takes to collect. That is obtainability.","r":1},{"c":17,"t":"Business Analytics","q":"A dashboard shows last quarter's sales by region. What type of analytics is this?","d":"","o":["Descriptive","Predictive","Prescriptive","Generative"],"a":0,"w":"Descriptive analytics answers \"What happened?\"","r":0},{"c":17,"t":"Business Analytics","q":"A model estimates the probability that each customer will cancel next month. What type of analytics is this?","d":"","o":["Predictive","Descriptive","Prescriptive","Diagnostic"],"a":0,"w":"Predictive analytics answers \"What will happen?\"","r":0},{"c":17,"t":"Business Analytics","q":"Solver recommends how many units of each product to make to maximize profit. What type of analytics is this?","d":"","o":["Prescriptive","Descriptive","Predictive","Exploratory analysis"],"a":0,"w":"Prescriptive analytics answers \"What should we do?\" Optimization is the classic example.","r":0},{"c":17,"t":"Business Analytics","q":"A regression estimates next month's demand from price and season. What type of analytics is this?","d":"","o":["Predictive","Prescriptive","Descriptive","Generative"],"a":0,"w":"Estimating a future value is predictive. Choosing what to do about it would be prescriptive.","r":0},{"c":17,"t":"Business Analytics","q":"Which term is the broadest?","d":"","o":["Artificial intelligence","Machine learning","Deep learning","Linear regression modeling"],"a":0,"w":"AI is the umbrella. Machine learning is one part of AI.","r":0},{"c":17,"t":"Business Analytics","q":"Which term describes the whole process of collecting, cleaning, analyzing, and modeling data?","d":"","o":["Data science","Machine learning","Business analytics","Descriptive analytics"],"a":0,"w":"Data science covers the full data lifecycle. Business analytics applies analysis to business decisions.","r":0},{"c":17,"t":"Business Analytics","q":"A company measures customer loyalty by counting website visits. Visits rise from bots and price shoppers. Which quality is the measure missing?","d":"","o":["Validity","Simplicity","Easy obtainability","Consistency"],"a":0,"w":"Validity asks whether a measure captures the goal it's meant to. Visits don't measure loyalty.","r":0},{"c":17,"t":"Business Analytics","q":"Two teams count \"active users\" differently, so their reports never match. Which quality is missing?","d":"","o":["Clear definition","Validity","Simplicity","Objectivity of the data"],"a":0,"w":"A clear definition states exactly what counts and how it's calculated.","r":0},{"c":17,"t":"Business Analytics","q":"A survey switches from a 5-point scale to a 10-point scale halfway through the year, so scores can't be compared. Which quality is missing?","d":"","o":["Consistency","Validity","Simplicity","Clear definition"],"a":0,"w":"Consistency means the measure is comparable over time and across groups.","r":0},{"c":17,"t":"Business Analytics","q":"Managers rate each employee's \"attitude\" from 1 to 10 based on their impressions. Which quality is weakest?","d":"","o":["Objectivity","Easy obtainability","Simplicity","Consistency"],"a":0,"w":"Objectivity means based on facts, not opinion.","r":0},{"c":17,"t":"Business Analytics","q":"A performance index combines 14 weighted factors, and no manager can explain what a score of 62 means. Which quality is missing?","d":"","o":["Simplicity","Validity","Objectivity","Easy obtainability"],"a":0,"w":"Simplicity means people can easily understand the measure.","r":0},{"c":19,"t":"Tableau","q":"Four years of monthly sales show only 12 headers (Jan–Dec), with years lumped together. The analyst wants one chronological timeline of every month. What should change?","d":"","o":["Use the continuous Month date value","Keep discrete Month and change SUM to AVG","Change to discrete Year","Filter to the latest year"],"a":0,"w":"Continuous Month puts every month of every year on one time axis.","r":1},{"c":19,"t":"Tableau","q":"The bar chart shows these average sale amounts, with a reference line at the $35 target. Which interpretation is supported?","d":"","o":["Clothing and Equipment averages are above the target","Next period's average is predicted to be $35","Every single Clothing and Equipment transaction exceeds the $35 target","The line changes every category average to $35"],"a":0,"w":"$40 and $60 are above $35. A reference line is a benchmark, not a forecast, and an average says nothing about every sale.","r":1},{"c":19,"t":"Tableau","q":"A manager wants each state shaded by its total sales. Which chart fits?","d":"","o":["Filled map","Symbol map","Line chart","Packed bubbles"],"a":0,"w":"A filled map colors whole regions such as states.","r":0},{"c":19,"t":"Tableau","q":"A manager wants a dot at each store's exact location, sized by sales. Which chart fits?","d":"","o":["Symbol map","Filled map","Text table","Bar chart"],"a":0,"w":"A symbol map places marks at specific points.","r":0},{"c":19,"t":"Tableau","q":"Which chart is best for comparing or ranking sales across 8 product categories?","d":"","o":["Bar chart","Line chart","Filled map","Pie chart"],"a":0,"w":"Bar lengths make magnitudes easy to compare and rank.","r":0},{"c":19,"t":"Tableau","q":"Which chart is best for showing how monthly sales changed over 3 years?","d":"","o":["Line chart","Filled map","Text table","Packed bubbles"],"a":0,"w":"Lines show trends over continuous time.","r":0},{"c":19,"t":"Tableau","q":"An accountant needs to see the exact dollar value for each region and quarter. Which view fits?","d":"","o":["Text table","Packed bubbles","Filled map","Line chart"],"a":0,"w":"A text table (crosstab) shows exact values.","r":0},{"c":19,"t":"Tableau","q":"In Tableau, Region is a ___ and Sales is a ___.","d":"","o":["dimension; measure","measure; dimension","filter; dimension","measure; filter"],"a":0,"w":"Dimensions create groups. Measures are numbers that get aggregated.","r":0},{"c":19,"t":"Tableau","q":"Region is on Rows and SUM(Sales) is on Columns. What does each bar show?","d":"","o":["Total sales for one region","Sales for one transaction","Average sales across all regions","The number of regions"],"a":0,"w":"The dimension makes one bar per region, and SUM adds up every sale in that region.","r":0},{"c":19,"t":"Tableau","q":"An analyst changes SUM(Sales) to AVG(Sales) with Category on Rows. What do the bars now show?","d":"","o":["Average sale amount per category","Total sales per category","The number of sales per category","The largest sale in each category"],"a":0,"w":"AVG divides each category's total by its number of records.","r":0},{"c":19,"t":"Tableau","q":"Which aggregation counts how many orders each store had?","d":"","o":["COUNT(Orders)","SUM(Orders)","AVG(Orders)","MAX(Order Date)"],"a":0,"w":"COUNT counts records. SUM would add up a numeric field.","r":0},{"c":19,"t":"Tableau","q":"An analyst wants to remove the Accessories category from the view. What should they use?","d":"","o":["A filter","Color","A change from SUM to AVG","A reference line"],"a":0,"w":"Filters remove categories or records. Color and aggregation change how data looks, not what's included.","r":0},{"c":19,"t":"Tableau","q":"Dragging Category to Color in a bar chart by Region does what?","d":"","o":["Splits each bar into colored category segments","Removes the categories that aren't selected from the view","Changes SUM to COUNT","Creates a filled map"],"a":0,"w":"Color adds detail by category. It doesn't remove data.","r":0},{"c":19,"t":"Tableau","q":"Discrete Month(Order Date) on Columns with 3 years of data shows what?","d":"","o":["12 headers, Jan–Dec, each combining all years","36 separate points, one per month, in time order","One header per year","Only the latest month"],"a":0,"w":"Discrete dates are categories, so every January is grouped together regardless of year.","r":0},{"c":19,"t":"Tableau","q":"A reference line is drawn at the overall average. A region's bar is below it. What does this show?","d":"","o":["That region's value is below the overall average","That region is forecast to fall further below next quarter","Every sale in that region was below average","The line changed the region's value"],"a":0,"w":"A reference line is a benchmark to compare against. It doesn't forecast or change values.","r":0},{"c":20,"t":"Statistics","q":"Predicted monthly maintenance spend ($) = 4.5(age in years) + 120. What does 4.5 mean?","d":"","o":["Predicted spend rises $4.50 per extra year of age","The correlation between machine age and monthly spend is 4.5","Spend rises 4.5% per year","A new machine is predicted to cost $4.50"],"a":0,"w":"A slope is in Y's units per one unit of X. At age 0 the prediction is the intercept, $120.","r":1},{"c":20,"t":"Statistics","q":"r = 0.81 between loyalty members enrolled at a branch and that branch's monthly revenue. Which conclusion does this alone support?","d":"","o":["A strong positive association, but not causation","Enrolling more members causes higher revenue, since r is above 0.7","Higher revenue causes enrollment","The relationship is only chance"],"a":0,"w":"0.81 is strong and positive. Correlation alone can't show which causes which, or rule out other factors.","r":1},{"c":20,"t":"Statistics","q":"One-way ANOVA comparing satisfaction at three stores gives p = 0.02. At α = 0.05, what's supported?","d":"","o":["At least one mean differs; it doesn't say which","All three means differ from each other","No evidence of a difference","There's a 2% probability that all three population means are equal"],"a":0,"w":"p < 0.05 is significant. ANOVA says some mean differs but not which one, and p is not the chance the means are equal.","r":1},{"c":20,"t":"Statistics","q":"Which shows the stronger linear association: r = −0.80 or r = +0.35?","d":"","o":["−0.80","+0.35","Neither; negatives are weak","They can't be compared"],"a":0,"w":"Strength is the absolute value. The sign only gives the direction.","r":1},{"c":20,"t":"Statistics","q":"Predicted minutes = 12 + 2(miles) + 8(stairs), where stairs = 1 if stairs are required. Predict a 5-mile delivery with stairs.","d":"","o":["30","22","20","26"],"a":0,"w":"12 + 2(5) + 8(1) = 12 + 10 + 8 = 30.","r":1},{"c":20,"t":"Statistics","q":"Compare average spending between members and non-members. Which test?","d":"","o":["t-test","ANOVA","Correlation","Regression"],"a":0,"w":"A numeric mean across exactly 2 groups is a t-test.","r":0},{"c":20,"t":"Statistics","q":"Compare average delivery time across four regions. Which test?","d":"","o":["ANOVA","t-test","Correlation","Chi-square"],"a":0,"w":"A numeric mean across 3 or more groups is ANOVA.","r":0},{"c":20,"t":"Statistics","q":"Measure the direction and strength of the link between ad spend and sales. Which method?","d":"","o":["Correlation","ANOVA","t-test","Solver optimization"],"a":0,"w":"Correlation describes the linear link between two numeric variables.","r":0},{"c":20,"t":"Statistics","q":"Predict sales from ad spend and price together. Which method?","d":"","o":["Multiple regression","Correlation between each pair","ANOVA","t-test"],"a":0,"w":"Predicting a numeric outcome from more than one predictor is multiple regression.","r":0},{"c":20,"t":"Statistics","q":"A t-test gives p = 0.40 at α = 0.05. What can you conclude?","d":"","o":["Insufficient evidence that the means differ","The means are proven equal","The means differ","There's a 40% probability that the two means are different"],"a":0,"w":"p > 0.05 isn't significant. That's not proof the means are equal, just not enough evidence of a difference.","r":0},{"c":20,"t":"Statistics","q":"A t-test comparing two ad versions gives p = 0.03 at α = 0.05. What can you conclude?","d":"","o":["Evidence that the two means differ","No evidence of a difference","The two means are equal","There's a 3% chance the result is correct"],"a":0,"w":"0.03 < 0.05, so the difference is statistically significant.","r":0},{"c":20,"t":"Statistics","q":"r = −0.90 between price and units sold. What does this mean?","d":"","o":["Strong negative link: higher price goes with fewer units","Weak link because it's negative","Higher price causes more units sold","Each $1 increase in price cuts the number of units sold by 0.9 units"],"a":0,"w":"The sign shows direction, and 0.90 is strong. r isn't a slope and doesn't show causation.","r":0},{"c":20,"t":"Statistics","q":"r = 0.02 between shoe size and sales performance. What does this mean?","d":"","o":["Almost no linear relationship","A strong positive relationship","A strong negative relationship","Shoe size causes sales"],"a":0,"w":"A value near 0 means little or no linear association.","r":0},{"c":20,"t":"Statistics","q":"Salary = 30,000 + 2,000(years) + 5,000(degree), where degree = 1 if the person has one. Interpret 2,000.","d":"","o":["Each extra year adds $2,000, holding degree constant","Each year of experience adds $2,000, but only for people with a degree","The correlation between years and salary","Average salary is $2,000"],"a":0,"w":"In multiple regression each coefficient is the change per unit of that predictor with the others held constant.","r":0},{"c":20,"t":"Statistics","q":"Using Salary = 30,000 + 2,000(years) + 5,000(degree), predict 4 years with no degree.","d":"","o":["38,000","43,000","35,000","30,000"],"a":0,"w":"30,000 + 2,000(4) + 5,000(0) = 38,000.","r":0},{"c":20,"t":"Statistics","q":"In Sales = 500 + 20(Ads), what is 500?","d":"","o":["Predicted sales when Ads = 0","The increase in sales per ad","The correlation","The maximum possible sales"],"a":0,"w":"The intercept is the prediction when every predictor is 0.","r":0},{"c":21,"t":"Solver","q":"A nonprofit wants as many kits as possible while spending no more than $600. Every setup changes B3:C3. Which objective and budget constraint match?","d":"","o":["Maximize E6, with E7 <= 600","Maximize E7, with E7 <= 600","Minimize E7, with E7 <= 600","Maximize E6, with E7 >= 600"],"a":0,"w":"The goal is the number of kits (E6). The budget caps cost, so E7 <= 600.","r":1},{"c":21,"t":"Solver","q":"F5 must calculate total labor hours required. Which formula belongs in F5?","d":"","o":["=SUMPRODUCT(B3:D3,B4:D4)","=SUMPRODUCT(B3:D3)+SUMPRODUCT(B4:D4)","=SUM(B3:D3)","=SUM(B3:D3)*SUM(B4:D4)"],"a":0,"w":"2·3 + 3·2 + 1·4 = 16 hours. SUM×SUM gives 6 × 9 = 54, which is wrong.","r":1},{"c":21,"t":"Solver","q":"What does =SUMPRODUCT(B2:C2, B4:C4) return?","d":"","o":["13.5","38 (the profit total)","6.5","45"],"a":0,"w":"Quantity × hours: 5(1.5) + 2(3) = 7.5 + 6 = 13.5. The profit version (B3:C3) would give 38.","r":1},{"c":21,"t":"Solver","q":"In a production Solver model, which is a fixed input rather than a decision variable?","d":"","o":["Unit profit and hours available","Quantity of each product","Total profit","The constraint hours used <= hours available"],"a":0,"w":"Fixed inputs are givens. Quantities are decision variables, total profit is the objective, and the <= rule is a constraint.","r":1},{"c":21,"t":"Solver","q":"In a Solver model, what are the changing cells?","d":"","o":["The decision variables Solver adjusts","The cell being maximized or minimized","The limits the answer must meet","The fixed per-unit values"],"a":0,"w":"Changing cells (decision variables) are the quantities Solver is allowed to change.","r":0},{"c":21,"t":"Solver","q":"Which cell is the objective in a model that maximizes profit?","d":"","o":["The total profit cell","The quantity cells","The hours-available cell","The profit-per-unit cells"],"a":0,"w":"The objective is the single cell Solver maximizes, minimizes, or sets to a value.","r":0},{"c":21,"t":"Solver","q":"A hospital wants to staff shifts at the lowest possible cost while meeting demand. What should the objective be set to?","d":"","o":["Min of total cost","Max of total cost","Max of staff per shift","Value Of 0"],"a":0,"w":"\"Lowest possible cost\" means minimize the total cost cell.","r":0},{"c":21,"t":"Solver","q":"A planner needs total hours to equal exactly 160. Which Solver objective option fits?","d":"","o":["Value Of 160","Max","Min","Ignore the objective"],"a":0,"w":"Value Of sets the objective cell to a specific target.","r":0},{"c":21,"t":"Solver","q":"\"Make at least 15 of model B\" becomes which constraint?","d":"","o":["B7 >= 15","B7 <= 15","B7 = int","B7 >= 0"],"a":0,"w":"\"At least\" is a minimum, so >=.","r":0},{"c":21,"t":"Solver","q":"\"Total tubing used can't exceed 650 feet\" becomes which constraint?","d":"","o":["Tubing used <= 650","Tubing used >= 650","Tubing used = 650","Tubing used = int"],"a":0,"w":"\"Can't exceed\" is a maximum, so <=.","r":0},{"c":21,"t":"Solver","q":"You can't build half a hot tub. Which constraint handles this?","d":"","o":["Quantity cells = int","Quantity cells >= 0","Quantity cells <= 1","Total profit cell = int only"],"a":0,"w":"int forces whole numbers. Also make sure \"Ignore Integer Constraints\" is unchecked.","r":0},{"c":21,"t":"Solver","q":"Products A (B4) and B (C4) share a combined limit of 100 units. Which constraint is right?","d":"","o":["B4 + C4 <= 100","B4 <= 100 and C4 <= 100","B4 * C4 <= 100","B4 + C4 >= 100"],"a":0,"w":"A combined limit applies to the sum of the two quantities.","r":0},{"c":21,"t":"Solver","q":"Which constraint stops Solver from choosing negative quantities?","d":"","o":["Quantities >= 0","Quantities <= 0","Quantities = int","Profit >= 0"],"a":0,"w":"Non-negativity. Solver's \"Make Unconstrained Variables Non-Negative\" box does the same thing.","r":0},{"c":21,"t":"Solver","q":"Quantities are 20, 15, 29, 5 and profits per unit are $15, $22, $20, $27. What does SUMPRODUCT return?","d":"","o":["1,345","69","84","5,796"],"a":0,"w":"20(15) + 15(22) + 29(20) + 5(27) = 300 + 330 + 580 + 135 = 1,345.","r":0},{"c":21,"t":"Solver","q":"Quantities are 15, 12, 30 and pumps per tub are 1, 1, 2. How many pumps are used?","d":"","o":["87","57","4","114"],"a":0,"w":"15(1) + 12(1) + 30(2) = 15 + 12 + 60 = 87.","r":0},{"c":21,"t":"Solver","q":"A model's changing cells are set to the profit-per-unit cells instead of the quantity cells. What goes wrong?","d":"","o":["Solver changes prices instead of quantities","Solver can no longer find an objective cell to optimize","The constraints become integers","Nothing; either works"],"a":0,"w":"Changing cells must be the decisions (quantities). Profit per unit is a fixed input.","r":0},{"c":21,"t":"Solver","q":"Solver returns quantities like 12.6 and 4.3 even though an int constraint was added. What is the likely cause?","d":"","o":["\"Ignore Integer Constraints\" is checked","The objective is set to Max instead of Value Of","SUMPRODUCT was used","The constraints use <="],"a":0,"w":"With that box checked, Solver skips int constraints. Uncheck it in Options.","r":0},{"c":21,"t":"Solver","q":"Hours used is calculated as =SUM(B4:D4)*SUM(B5:D5). Why is this wrong?","d":"","o":["It multiplies the totals instead of each pair","SUM can't be used in Solver","It should use AVERAGE","Hours used should be entered as a constraint, not as a formula"],"a":0,"w":"Hours used = Σ(quantity × hours per unit), which is SUMPRODUCT(B4:D4,B5:D5).","r":0},{"c":22,"t":"Generative AI Analytics","q":"A model forecasts inventory needs, then an AI tool turns the results into written summaries and suggested visuals for managers. What is this pairing called?","d":"","o":["Generative analytics","Natural language query","Agentic AI","Machine learning"],"a":0,"w":"Predictive results plus generative tools that explain them = generative analytics.","r":1},{"c":22,"t":"Generative AI Analytics","q":"An AI assistant reports a confident statistic that can't be reproduced from the bookstore's sales data. What best explains this?","d":"","o":["It produced plausible text the data doesn't support","Customer behavior changed and the model's earlier accuracy drifted","Unequal groups in the data caused bias","The prompt was too short to need checking"],"a":0,"w":"LLMs predict likely words. They can generate confident claims that the data doesn't support (hallucination).","r":1},{"c":22,"t":"Generative AI Analytics","q":"A pipeline estimates the probability each order arrives late, then drafts a customer message about any delay. How are the two outputs classified?","d":"","o":["Probability = predictive; message = generative","Both predictive","Probability = generative; message = predictive","Both generative"],"a":0,"w":"A score or probability is predictive AI. New text is generative AI.","r":1},{"c":22,"t":"Generative AI Analytics","q":"Which is an example of predictive AI?","d":"","o":["Forecasting next week's demand","Writing a product description","Drafting an email to customers","Generating a chart caption"],"a":0,"w":"Predictive AI answers \"What will happen?\" from historical patterns.","r":0},{"c":22,"t":"Generative AI Analytics","q":"Which is an example of generative AI?","d":"","o":["Writing a summary of a sales report","Scoring each loan's default risk","Forecasting next quarter's revenue","Estimating customer churn probability"],"a":0,"w":"Generative AI creates new content, such as text, images, or summaries.","r":0},{"c":22,"t":"Generative AI Analytics","q":"How does a large language model produce text?","d":"","o":["By predicting the most likely next word","By looking up verified facts in a database","By understanding meaning the way people do","By running a regression on your spreadsheet"],"a":0,"w":"LLMs learn patterns from huge amounts of text and predict the next word. They don't check facts.","r":0},{"c":22,"t":"Generative AI Analytics","q":"What is a hallucination?","d":"","o":["Confident output that is false or made up","An answer the model refuses to give","A model whose accuracy slowly fades over time as conditions change","A chart that uses the wrong colors"],"a":0,"w":"Hallucinations sound plausible but aren't supported by the data or by reality.","r":0},{"c":22,"t":"Generative AI Analytics","q":"An analyst wants to \"trust but verify\" an AI summary. Which counts as real verification?","d":"","o":["Recalculating the figures from the source data","Asking the AI whether it is sure","Rewriting the prompt with more detail and clearer instructions","Running the same prompt again"],"a":0,"w":"Verification means checking against the original data. Asking the AI again isn't independent.","r":0},{"c":22,"t":"Generative AI Analytics","q":"A manager types \"What were our top 5 products in March?\" and the tool builds the query. What is this?","d":"","o":["Natural language query (NLQ)","Natural language generation (NLG)","Model drift","Agentic AI"],"a":0,"w":"NLQ = asking questions of data in plain language.","r":0},{"c":22,"t":"Generative AI Analytics","q":"A tool writes \"Sales rose 12% in Q3, led by the West region\" from a dashboard. What is this?","d":"","o":["Natural language generation (NLG)","Natural language query (NLQ)","Prescriptive analytics recommendation","Hallucination"],"a":0,"w":"NLG = AI writing analytical summaries in plain language.","r":0},{"c":22,"t":"Generative AI Analytics","q":"A hiring model trained on past decisions rates one group's applicants lower. Which concern is this?","d":"","o":["Algorithmic bias","Model drift","Hallucination","Garbage in, garbage out only"],"a":0,"w":"Bias in historical data produces unfair outcomes for some groups.","r":0},{"c":22,"t":"Generative AI Analytics","q":"An employee pastes customer names and card numbers into a public AI chatbot. Which concern is this?","d":"","o":["Data privacy","Transparency","Model drift","Explainable AI"],"a":0,"w":"Confidential data must be protected and kept out of tools that may store it.","r":0},{"c":22,"t":"Generative AI Analytics","q":"A bank can't explain to customers why its AI denied their loans. Which principle is missing?","d":"","o":["Transparency and explainable AI","Data privacy","Easy obtainability of the decision data","Model drift"],"a":0,"w":"People affected by AI decisions should be able to understand how they were made.","r":0},{"c":22,"t":"Generative AI Analytics","q":"A company requires a person to review and sign off on every AI-recommended price change. What does this show?","d":"","o":["Human-in-the-loop accountability","Agentic AI","Algorithmic bias","Natural language query by the manager"],"a":0,"w":"A human stays accountable for decisions the AI recommends.","r":0},{"c":22,"t":"Generative AI Analytics","q":"A demand model trained before a major market shift becomes steadily less accurate. What is this?","d":"","o":["Model drift","Hallucination","Algorithmic bias","NLG"],"a":0,"w":"Drift happens when real-world conditions move away from the training data. That's different from making things up.","r":0},{"c":22,"t":"Generative AI Analytics","q":"A dashboard's AI insights are wrong because the source data has duplicates and typos. Which principle explains it?","d":"","o":["Garbage in, garbage out","Model drift","Explainable AI and transparency","Trust but verify"],"a":0,"w":"AI can't fix bad input data. Poor data produces poor output.","r":0},{"c":22,"t":"Generative AI Analytics","q":"An AI system books meetings, pulls data, builds a report, and emails it, completing several steps on its own. What is this?","d":"","o":["Agentic AI","Natural language query","Descriptive analytics","Model drift"],"a":0,"w":"Agentic AI carries out multi-step tasks on its own.","r":0},{"c":22,"t":"Generative AI Analytics","q":"How does the course describe the analyst's changing role with AI?","d":"","o":["AI amplifies judgment and doesn't replace it","Analysts are no longer needed","AI decisions no longer need any human review or approval","Analysts should stop checking outputs"],"a":0,"w":"Analysts focus more on asking good questions, judging results, and verifying.","r":0}];
+
+const MODES = {
+  title: { rounds: 3, perRound: 6, seconds: 20 },
+  spar:  { rounds: 1, perRound: 10, seconds: 0 }
+};
+const PUNCHES = ["Jab", "Cross", "Hook", "Uppercut"];
+const $ = id => document.getElementById(id);
+
+// ---------- Saved best scores (optional: works without storage) ----------
+function loadBest() { try { return JSON.parse(localStorage.getItem("fightNightBest") || "{}"); } catch (e) { return {}; } }
+function saveBest(b) { try { localStorage.setItem("fightNightBest", JSON.stringify(b)); } catch (e) {} }
+
+// ---------- Setup screen ----------
+let mode = "title";
+const chapters = [...new Map(QUESTIONS.map(q => [q.c, q.t])).entries()].sort((a, b) => a[0] - b[0]);
+const selected = new Set(chapters.map(c => c[0]));
+
+function drawChips() {
+  $("chapChips").innerHTML = "";
+  chapters.forEach(([c, t]) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = "Ch " + c + " · " + t;
+    b.setAttribute("aria-pressed", selected.has(c));
+    b.onclick = () => { selected.has(c) ? selected.delete(c) : selected.add(c); drawChips(); };
+    $("chapChips").appendChild(b);
+  });
+  const n = pool().length;
+  $("pool").textContent = n + " questions in your pool" + (n < 6 ? " (pick more chapters to fight)" : "");
+  $("startBtn").disabled = n < 6;
+}
+function pool() { return QUESTIONS.filter(q => selected.has(q.c) && (!$("realOnly").checked || q.r)); }
+function drawBest() {
+  const b = loadBest();
+  const parts = [];
+  if (b.title) parts.push("Title Fight best: " + b.title);
+  if (b.spar) parts.push("Sparring best: " + b.spar);
+  $("bestLine").textContent = parts.join(" · ");
+}
+document.querySelectorAll(".mode").forEach(m => m.onclick = () => {
+  mode = m.dataset.mode;
+  document.querySelectorAll(".mode").forEach(x => x.setAttribute("aria-pressed", x === m));
+});
+$("allOn").onclick = () => { chapters.forEach(c => selected.add(c[0])); drawChips(); };
+$("allOff").onclick = () => { selected.clear(); drawChips(); };
+$("realOnly").onchange = drawChips;
+drawChips(); drawBest();
+
+// ---------- Fight state ----------
+let S = null, timerId = null;
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function show(id) { ["setup", "fight", "between", "results"].forEach(s => $(s).hidden = s !== id); window.scrollTo(0, 0); }
+
+function startFight() {
+  const cfg = MODES[mode];
+  const total = cfg.rounds * cfg.perRound;
+  // Draw random questions from the pool (reshuffle if the pool is smaller than the fight)
+  let qs = shuffle(pool());
+  while (qs.length < total) qs = qs.concat(shuffle(pool()));
+  S = { cfg, qs: qs.slice(0, total), i: 0, round: 1, you: 100, opp: 100, score: 0, combo: 0, bestCombo: 0,
+        log: [], answered: false };
+  show("fight");
+  drawQ();
+}
+
+function drawQ() {
+  const q = S.qs[S.i];
+  S.answered = false;
+  const inRound = S.i % S.cfg.perRound;
+  $("roundLbl").textContent = mode === "spar" ? "SPAR" : "R" + S.round;
+  $("qLbl").textContent = (inRound + 1) + " / " + S.cfg.perRound;
+  $("qTag").textContent = "Ch " + q.c + " · " + q.t + (q.r ? " · real exam-style" : "");
+  $("qTag").className = "tag" + (q.r ? " real" : "");
+  $("qText").textContent = q.q;
+  $("qExtra").innerHTML = q.d;            // code blocks from my own question bank
+  $("fb").innerHTML = "";
+  $("nextBtn").hidden = true;
+  // Shuffle options but remember which one is right
+  S.order = shuffle(q.o.map((_, k) => k));
+  $("opts").innerHTML = "";
+  S.order.forEach((k, pos) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = '<span class="k">' + (pos + 1) + "</span><span></span>";
+    b.lastChild.textContent = q.o[k];
+    b.onclick = () => answer(pos);
+    $("opts").appendChild(b);
+  });
+  drawHud();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerId);
+  const secs = S.cfg.seconds;
+  $("timerWrap").hidden = !secs;
+  if (!secs) return;
+  S.deadline = Date.now() + secs * 1000;
+  timerId = setInterval(() => {
+    const left = Math.max(0, S.deadline - Date.now());
+    $("timer").style.width = (left / (secs * 1000) * 100) + "%";
+    if (left <= 0) { clearInterval(timerId); answer(-1); }
+  }, 100);
+}
+
+function answer(pos) {
+  if (S.answered) return;
+  S.answered = true;
+  clearInterval(timerId);
+  const q = S.qs[S.i];
+  const picked = pos >= 0 ? S.order[pos] : -1;
+  const right = picked === q.a;
+  const buttons = [...$("opts").children];
+  buttons.forEach((b, p) => {
+    b.disabled = true;
+    if (S.order[p] === q.a) b.classList.add("right");
+    else if (p === pos) b.classList.add("wrong");
+  });
+
+  let msg;
+  if (right) {
+    S.combo++;
+    S.bestCombo = Math.max(S.bestCombo, S.combo);
+    const fast = S.cfg.seconds && (S.deadline - Date.now()) > S.cfg.seconds * 400;   // answered in the first 60% of the clock
+    const punch = PUNCHES[Math.min(3, S.combo - 1 + (fast ? 1 : 0))];
+    // Base 4 damage, +1 per combo hit (max +4), +2 for a fast answer.
+    // A perfect title fight still takes about 13 punches, so the KO comes in round 3.
+    const dmg = 4 + Math.min(4, S.combo - 1) + (fast ? 2 : 0);
+    S.opp = Math.max(0, S.opp - dmg);
+    S.score += dmg * 10 + (fast ? 25 : 0);
+    animate("gL", punch + "!", "#f5b83d", "oppBar");
+    msg = "<b>Landed " + (punch === "Uppercut" ? "an " : "a ") + punch.toLowerCase() + " for " + dmg + " damage" + (fast ? " (speed bonus)" : "") + ".</b>";
+  } else {
+    S.combo = 0;
+    // Sparring wears headgear: you can't get knocked out
+    S.you = mode === "spar" ? Math.max(10, S.you - 14) : Math.max(0, S.you - 14);
+    animate("gR", pos < 0 ? "Too slow!" : "Counterpunch!", "#e5484d", "youBar");
+    msg = "<b>" + (pos < 0 ? "Time ran out. " : "") + "The exam hits back for 14.</b>";
+  }
+  S.log.push({ q, right, picked });
+  const fb = document.createElement("div");
+  fb.className = "fb" + (right ? "" : " bad");
+  fb.innerHTML = msg;
+  const why = document.createElement("span");
+  why.textContent = (right ? "" : "Correct answer: " + q.o[q.a] + ". ") + q.w;
+  fb.appendChild(why);
+  $("fb").appendChild(fb);
+  drawHud();
+
+  const ko = S.opp <= 0 || S.you <= 0;
+  $("nextBtn").textContent = ko ? "See the result" : (isLastQ() ? "Final bell" : (isRoundEnd() ? "End of round" : "Next"));
+  $("nextBtn").hidden = false;
+  $("nextBtn").focus();
+}
+
+function animate(glove, text, color, bar) {
+  const g = $(glove);
+  g.classList.add("punch");
+  setTimeout(() => g.classList.remove("punch"), 180);
+  const c = $("callout");
+  c.textContent = text; c.style.color = color;
+  c.classList.add("show");
+  setTimeout(() => c.classList.remove("show"), 700);
+  const b = $(bar).parentElement;
+  b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+}
+
+function drawHud() {
+  $("youBar").style.width = S.you + "%"; $("youHp").textContent = S.you;
+  $("oppBar").style.width = S.opp + "%"; $("oppHp").textContent = S.opp;
+  $("score").textContent = S.score;
+  $("combo").textContent = S.combo >= 2 ? S.combo + "-hit combo" : "";
+}
+
+const isLastQ = () => S.i === S.qs.length - 1;
+const isRoundEnd = () => (S.i + 1) % S.cfg.perRound === 0;
+
+function next() {
+  if (S.opp <= 0 || S.you <= 0 || isLastQ()) return finish();
+  if (isRoundEnd()) return betweenRounds();
+  S.i++; drawQ();
+}
+
+function betweenRounds() {
+  S.round++;
+  $("betweenLbl").textContent = "End of round " + (S.round - 1);
+  $("betweenTitle").textContent = "Round " + S.round;
+  // Corner advice: the chapter missed most so far
+  const miss = {};
+  S.log.filter(l => !l.right).forEach(l => miss[l.q.c] = (miss[l.q.c] || 0) + 1);
+  const worst = Object.entries(miss).sort((a, b) => b[1] - a[1])[0];
+  const lead = S.opp < S.you ? "You're ahead on the cards." : S.opp > S.you ? "You're behind. Time to press." : "Dead even.";
+  $("cornerTip").textContent = lead + (worst ? " Your corner says: watch out for Chapter " + worst[0] + " (" + chapters.find(c => c[0] == worst[0])[1] + ")." : " Clean round. Keep your guard up.");
+  show("between");
+  $("nextRoundBtn").focus();
+}
+
+function finish() {
+  clearInterval(timerId);
+  const hits = S.log.filter(l => l.right).length;
+  const acc = Math.round(hits / S.log.length * 100);
+  let title, cls, sub;
+  if (mode === "spar") { title = "Sparring done"; cls = acc >= 70 ? "win" : ""; sub = acc >= 70 ? "Sharp session. You're ready for a title fight." : "Good work. Review the film below, then spar again."; }
+  else if (S.opp <= 0) { title = "KO! You win"; cls = "win"; sub = "You knocked out the exam in round " + S.round + "."; }
+  else if (S.you <= 0) { title = "Knocked out"; cls = "loss"; sub = "The exam won this one. Study the film below and ask for a rematch."; }
+  else if (S.opp < S.you) { title = "Win by decision"; cls = "win"; sub = "You went the distance and won on points."; }
+  else if (S.opp > S.you) { title = "Lost by decision"; cls = "loss"; sub = "Close fight. Review your misses and run it back."; }
+  else { title = "Draw"; cls = ""; sub = "Dead even on the scorecards."; }
+  const final = S.score + S.you * 5;
+  $("resTitle").textContent = title; $("resTitle").className = "result-title " + cls;
+  $("resSub").textContent = sub;
+  $("resStats").innerHTML = "";
+  [["Score", final], ["Accuracy", acc + "%"], ["Best combo", S.bestCombo], ["Questions", S.log.length]].forEach(([l, v]) => {
+    const d = document.createElement("div"); d.className = "stat";
+    d.innerHTML = "<b></b><small></small>"; d.firstChild.textContent = v; d.lastChild.textContent = l;
+    $("resStats").appendChild(d);
+  });
+  const best = loadBest();
+  if (!best[mode] || final > best[mode]) { best[mode] = final; saveBest(best); $("resSub").textContent += " New personal best!"; }
+
+  // Scorecard by chapter
+  const by = {};
+  S.log.forEach(l => { const k = l.q.c; by[k] = by[k] || { t: l.q.t, n: 0, ok: 0 }; by[k].n++; if (l.right) by[k].ok++; });
+  const t = $("chapTable");
+  t.innerHTML = "<tr><th>Chapter</th><th>Right</th><th>%</th></tr>";
+  Object.keys(by).sort((a, b) => a - b).forEach(k => {
+    const r = by[k], p = Math.round(r.ok / r.n * 100);
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td></td><td></td><td class='pct'></td>";
+    tr.children[0].textContent = "Ch " + k + " · " + r.t;
+    tr.children[1].textContent = r.ok + " / " + r.n;
+    tr.children[2].textContent = p + "%";
+    tr.children[2].style.color = p >= 80 ? "#7ee2a8" : p >= 50 ? "#f5b83d" : "#ff8a8d";
+    t.appendChild(tr);
+  });
+
+  // Missed questions
+  const missed = S.log.filter(l => !l.right);
+  $("missedPanel").hidden = !missed.length;
+  $("missedList").innerHTML = "";
+  missed.forEach(l => {
+    const d = document.createElement("div"); d.className = "missed";
+    d.innerHTML = "<span class='tag'></span><p></p><div></div><p class='ans'></p><p class='why'></p>";
+    d.children[0].textContent = "Ch " + l.q.c + " · " + l.q.t;
+    d.children[1].textContent = l.q.q;
+    d.children[2].innerHTML = l.q.d;
+    d.children[3].textContent = "Answer: " + l.q.o[l.q.a] + (l.picked >= 0 ? "  (you picked: " + l.q.o[l.picked] + ")" : "  (time ran out)");
+    d.children[4].textContent = l.q.w;
+    $("missedList").appendChild(d);
+  });
+  show("results");
+  drawBest();
+}
+
+// ---------- Buttons and keyboard ----------
+$("startBtn").onclick = startFight;
+$("nextBtn").onclick = next;
+$("nextRoundBtn").onclick = () => { S.i++; show("fight"); drawQ(); };
+$("againBtn").onclick = startFight;
+$("menuBtn").onclick = () => { show("setup"); drawChips(); };
+document.addEventListener("keydown", e => {
+  if ($("fight").hidden || !S) return;
+  if (!S.answered && e.key >= "1" && e.key <= "4") { const p = +e.key - 1; if (p < S.order.length) answer(p); }
+  else if (S.answered && e.key === "Enter" && document.activeElement !== $("nextBtn")) next();
+});
+</script>
+</body>
+</html>

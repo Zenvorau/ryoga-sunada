@@ -1,0 +1,41 @@
+/* Styles for the Bootstrap (professional) pages */
+:root {
+  --ink: #14213d;
+  --ink-2: #1f3263;
+  --accent: #e07a2f;
+  --accent-dark: #c4651d;
+  --soft: #f4f6fa;
+}
+body { font-family: "Inter", system-ui, sans-serif; color: #222b3a; }
+h1, h2, h3, .navbar-brand, .section-title { font-family: "Space Grotesk", "Inter", sans-serif; }
+.bg-ink { background: var(--ink); }
+.bg-soft { background: var(--soft); }
+
+.hero { background: linear-gradient(135deg, var(--ink) 0%, var(--ink-2) 100%); color: #fff; }
+.hero .lead { color: #d6def0; max-width: 38rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: #f3b27e; font-weight: 600; }
+
+.btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-accent:hover, .btn-accent:focus { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+
+.stat-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); border-radius: 1rem; padding: 1.5rem; display: grid; gap: 1.25rem; }
+.stat { display: flex; align-items: baseline; gap: 1rem; }
+.stat .num { font-family: "Space Grotesk", sans-serif; font-size: 2.5rem; font-weight: 700; color: #f3b27e; min-width: 4.5rem; }
+.stat .lbl { color: #d6def0; }
+
+.section-title { font-weight: 700; color: var(--ink); }
+.icon { font-size: 2rem; color: var(--accent); }
+
+.social { color: #fff; text-decoration: none; }
+.social:hover { color: #f3b27e; }
+
+/* Résumé */
+.resume-head { background: var(--ink); color: #fff; }
+.resume-head p { color: #d6def0; }
+.resume-section h2 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-dark); border-bottom: 2px solid var(--accent); padding-bottom: .4rem; margin-bottom: 1.25rem; }
+.job { margin-bottom: 1.75rem; }
+.job h3 { font-size: 1.15rem; margin-bottom: .1rem; color: var(--ink); }
+.job .meta { color: #5b6476; font-size: .95rem; }
+.job ul { margin-top: .5rem; }
+.skill { display: inline-block; background: var(--soft); border: 1px solid #dde3ee; border-radius: 999px; padding: .3rem .8rem; margin: 0 .35rem .5rem 0; font-size: .9rem; }
+.toc a { text-decoration: none; }
